@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DripCheck | Virtual Stylist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        premium: {
+                            white: '#FFFFFF',
+                            offwhite: '#F9FAFB',
+                            soft: '#E5E7EB',
+                            muted: '#9CA3AF',
+                            dark: '#111827',
+                            accent: '#7C8E9B', // Desaturated cool blue/grey
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
+                        'slide-up': 'slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: #111827;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .active-link::after {
+            width: 100%;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans text-premium-dark selection:bg-premium-soft">
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-premium-white/80 backdrop-blur-md border-b border-premium-soft/50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl font-semibold tracking-tighter uppercase italic font-serif">DripCheck</span>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-10 text-sm font-medium tracking-wide uppercase">
+                <button onclick="switchTab('closet')" id="nav-closet" class="nav-link active-link">Virtual Closet</button>
+                <button onclick="switchTab('generator')" id="nav-generator" class="nav-link">Outfit Generator</button>
+                <button onclick="switchTab('lookbook')" id="nav-lookbook" class="nav-link">Lookbook</button>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <button class="p-2 hover:bg-premium-soft rounded-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </button>
+                <button class="md:hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        
+        <!-- Virtual Closet Section -->
+        <section id="section-closet" class="animate-fade-in space-y-12">
+            <div class="flex flex-col items-center text-center space-y-4 max-w-2xl mx-auto mb-16">
+                <h1 class="text-4xl md:text-5xl font-light tracking-tight">Your Curated Collection</h1>
+                <p class="text-premium-muted font-light leading-relaxed">Manage your wardrobe essentials. High-quality imagery helps our AI generate better outfits for you.</p>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="w-full border-2 border-dashed border-premium-soft rounded-3xl p-12 text-center hover:border-premium-accent transition-colors group cursor-pointer bg-premium-offwhite">
+                <div class="flex flex-col items-center space-y-4">
+                    <div class="p-4 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-premium-accent"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-lg font-medium">Drop new items here</p>
+                        <p class="text-sm text-premium-muted">Support high-res JPG, PNG (Max 10MB)</p>
+                    </div>
+                    <button class="mt-4 px-8 py-3 bg-premium-dark text-white rounded-full text-sm font-medium hover:bg-premium-accent transition-colors shadow-lg">Browse Files</button>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="flex space-x-8 border-b border-premium-soft overflow-x-auto hide-scrollbar pb-1">
+                <button class="pb-4 text-sm font-semibold border-b-2 border-premium-dark whitespace-nowrap">All Pieces</button>
+                <button class="pb-4 text-sm font-medium text-premium-muted hover:text-premium-dark transition-colors whitespace-nowrap">Tops</button>
+                <button class="pb-4 text-sm font-medium text-premium-muted hover:text-premium-dark transition-colors whitespace-nowrap">Bottoms</button>
+                <button class="pb-4 text-sm font-medium text-premium-muted hover:text-premium-dark transition-colors whitespace-nowrap">Outerwear</button>
+                <button class="pb-4 text-sm font-medium text-premium-muted hover:text-premium-dark transition-colors whitespace-nowrap">Footwear</button>
+                <button class="pb-4 text-sm font-medium text-premium-muted hover:text-premium-dark transition-colors whitespace-nowrap">Accessories</button>
+            </div>
+
+            <!-- Items Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Clothing Item Card -->
+                <div class="glass-card rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="aspect-[3/4] bg-premium-offwhite flex items-center justify-center p-8">
+                        <div class="w-full h-full bg-premium-soft/30 rounded-lg flex items-center justify-center text-premium-muted italic text-xs">Essential Tee</div>
+                    </div>
+                    <div class="p-5 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-premium-muted font-semibold">Tops</p>
+                            <h3 class="text-sm font-medium mt-1">Silk Blend T-Shirt</h3>
+                        </div>
+                        <button class="text-premium-soft hover:text-premium-accent transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <!-- Repeat cards with varying content -->
+                <div class="glass-card rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="aspect-[3/4] bg-premium-offwhite flex items-center justify-center p-8">
+                        <div class="w-full h-full bg-premium-soft/30 rounded-lg flex items-center justify-center text-premium-muted italic text-xs">Relaxed Trouser</div>
+                    </div>
+                    <div class="p-5 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-premium-muted font-semibold">Bottoms</p>
+                            <h3 class="text-sm font-medium mt-1">Wide Leg Linen</h3>
+                        </div>
+                        <button class="text-premium-soft hover:text-premium-accent transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 0.3s;">
+                    <div class="aspect-[3/4] bg-premium-offwhite flex items-center justify-center p-8">
+                        <div class="w-full h-full bg-premium-soft/30 rounded-lg flex items-center justify-center text-premium-muted italic text-xs">Overcoat</div>
+                    </div>
+                    <div class="p-5 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-premium-muted font-semibold">Outerwear</p>
+                            <h3 class="text-sm font-medium mt-1">Wool Trench Coat</h3>
+                        </div>
+                        <button class="text-premium-soft hover:text-premium-accent transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden animate-slide-up" style="animation-delay: 0.4s;">
+                    <div class="aspect-[3/4] bg-premium-offwhite flex items-center justify-center p-8">
+                        <div class="w-full h-full bg-premium-soft/30 rounded-lg flex items-center justify-center text-premium-muted italic text-xs">Chelsea Boot</div>
+                    </div>
+                    <div class="p-5 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-premium-muted font-semibold">Footwear</p>
+                            <h3 class="text-sm font-medium mt-1">Suede Boot</h3>
+                        </div>
+                        <button class="text-premium-soft hover:text-premium-accent transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Outfit Generator Section (Hidden Initially) -->
+        <section id="section-generator" class="hidden animate-fade-in space-y-12">
+            <div class="flex flex-col items-center text-center space-y-4 max-w-2xl mx-auto mb-16">
+                <div class="inline-flex items-center space-x-2 px-4 py-1.5 bg-premium-soft/30 rounded-full text-xs font-semibold tracking-wider uppercase mb-2">
+                    <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+                    <span>AI Stylist Ready</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-light tracking-tight">Today's Composition</h1>
+                
+                <div class="flex items-center space-x-6 pt-4 text-premium-muted">
+                    <div class="flex items-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 19.07-1.41-1.41"/><path d="M12 20v2"/><path d="m6.34 17.66-1.41 1.41"/><path d="M2 12h2"/><path d="m7.76 7.76-1.41-1.41"/><circle cx="12" cy="12" r="4"/></svg>
+                        <span class="text-sm font-medium uppercase tracking-widest">Sunny, 72°F</span>
+                    </div>
+                    <div class="h-4 w-px bg-premium-soft"></div>
+                    <span class="text-sm font-medium uppercase tracking-widest">Location: Paris</span>
+                </div>
+            </div>
+
+            <!-- Main Outfit Display Area -->
+            <div class="relative bg-premium-offwhite rounded-[3rem] p-8 md:p-16 border border-premium-soft/50 shadow-inner">
+                <div id="outfit-display" class="grid grid-cols-1 md:grid-cols-3 gap-12 items-center">
+                    
+                    <!-- Top Piece -->
+                    <div class="space-y-4 group">
+                        <div class="aspect-[3/4] bg-white rounded-3xl overflow-hidden shadow-sm group-hover:shadow-xl transition-all p-4 flex items-center justify-center">
+                            <div class="w-full h-full bg-premium-soft/20 rounded-2xl flex items-center justify-center text-premium-muted text-sm italic">Oversized Cashmere Knit</div>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-premium-muted">Top</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Piece -->
+                    <div class="space-y-4 group transform translate-y-8">
+                        <div class="aspect-[3/4] bg-white rounded-3xl overflow-hidden shadow-sm group-hover:shadow-xl transition-all p-4 flex items-center justify-center">
+                            <div class="w-full h-full bg-premium-soft/20 rounded-2xl flex items-center justify-center text-premium-muted text-sm italic">Tailored Wool Slacks</div>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-premium-muted">Bottom</span>
+                        </div>
+                    </div>
+
+                    <!-- Shoes Piece -->
+                    <div class="space-y-4 group">
+                        <div class="aspect-[3/4] bg-white rounded-3xl overflow-hidden shadow-sm group-hover:shadow-xl transition-all p-4 flex items-center justify-center">
+                            <div class="w-full h-full bg-premium-soft/20 rounded-2xl flex items-center justify-center text-premium-muted text-sm italic">Minimalist Leather Sneakers</div>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-premium-muted">Shoes</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Floating Controls -->
+                <div class="mt-20 flex flex-col md:flex-row items-center justify-center gap-4">
+                    <button onclick="regenerateOutfit()" class="group relative px-10 py-4 bg-premium-dark text-white rounded-full text-sm font-semibold tracking-widest uppercase overflow-hidden transition-all hover:pr-14">
+                        <span class="relative z-10">Style Me</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </button>
+                    <button class="px-10 py-4 border border-premium-soft text-premium-dark rounded-full text-sm font-semibold tracking-widest uppercase hover:bg-premium-soft transition-all">
+                        Save to Lookbook
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-xl mx-auto text-center pt-8">
+                <p class="italic text-premium-muted font-serif">"Simplicity is the keynote of all true elegance." — Coco Chanel</p>
+            </div>
+        </section>
+
+        <!-- Lookbook Section (Hidden Initially) -->
+        <section id="section-lookbook" class="hidden animate-fade-in space-y-12">
+            <div class="flex flex-col items-center text-center space-y-4 max-w-2xl mx-auto mb-16">
+                <h1 class="text-4xl md:text-5xl font-light tracking-tight">Your Visual Diary</h1>
+                <p class="text-premium-muted font-light leading-relaxed">A history of your best ensembles and saved inspirations.</p>
+            </div>
+
+            <!-- Saved Outfits Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Outfit Card 1 -->
+                <div class="group bg-premium-offwhite rounded-[2.5rem] p-8 border border-premium-soft/40 hover:border-premium-accent/30 transition-all">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-xl font-medium">Parisian Autumn</h3>
+                            <p class="text-xs text-premium-muted mt-1 uppercase tracking-widest">Saved Oct 12, 2023</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="p-2 bg-white rounded-full shadow-sm hover:text-red-400 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="aspect-square bg-white rounded-2xl border border-premium-soft/50 flex items-center justify-center text-[10px] text-premium-muted italic">Knitwear</div>
+                        <div class="aspect-square bg-white rounded-2xl border border-premium-soft/50 flex items-center justify-center text-[10px] text-premium-muted italic">Trousers</div>
+                        <div class="aspect-square bg-white rounded-2xl border border-premium-soft/50 flex items-center justify-center text-[10px] text-premium-muted italic">Loafers</div>
+                    </div>
+                    <button class="w-full mt-6 py-3 bg-white text-premium-dark text-xs font-bold uppercase tracking-[0.2em] rounded-xl border border-premium-soft hover:bg-premium-dark hover:text-white transition-all">View Full Ensemble</button>
+                </div>
+
+                <!-- Outfit Card 2 -->
+                <div class="group bg-premium-offwhite rounded-[2.5rem] p-8 border border-premium-soft/40 hover:border-premium-accent/30 transition-all">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-xl font-medium">Summer Gallery</h3>
+                            <p class="text-xs text-premium-muted mt-1 uppercase tracking-widest">Saved Aug 24, 2023</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="p-2 bg-white rounded-full shadow-sm hover:text-red-400 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="aspect-square bg-white rounded-2xl border border-premium-soft/50 flex items-center justify-center text-[10px] text-premium-muted italic">Silk Shirt</div>
+                        <div class="aspect-square bg-white rounded-2xl border border-premium-soft/50 flex items-center justify-center text-[10px] text-premium-muted italic">Chinos</div>
+                        <div class="aspect-square bg-white rounded-2xl border border-premium-soft/50 flex items-center justify-center text-[10px] text-premium-muted italic">Mules</div>
+                    </div>
+                    <button class="w-full mt-6 py-3 bg-white text-premium-dark text-xs font-bold uppercase tracking-[0.2em] rounded-xl border border-premium-soft hover:bg-premium-dark hover:text-white transition-all">View Full Ensemble</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function switchTab(tabName) {
+            // Sections
+            const sections = ['closet', 'generator', 'lookbook'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                document.getElementById(`nav-${s}`).classList.remove('active-link');
+            });
+
+            // Show active
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).classList.add('active-link');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function regenerateOutfit() {
+            const display = document.getElementById('outfit-display');
+            display.style.opacity = '0.4';
+            display.style.transform = 'scale(0.98)';
+            
+            setTimeout(() => {
+                display.style.opacity = '1';
+                display.style.transform = 'scale(1)';
+                
+                // Here we would typically update the innerHTML with new data
+                // For now, we simulate the 'refresh' animation
+            }, 500);
+        }
+
+        // Initialize with Closet
+        document.addEventListener('DOMContentLoaded', () => {
+            switchTab('closet');
+        });
+    </script>
+</body>
+</html>
